@@ -1,61 +1,61 @@
-# N-Body Orbital & Gravity Simulator
+# N-body gravity simulator
 
-A modular 2D gravitational N-body orbit simulator built in Python using **NumPy** and **Matplotlib**. It models mutual Newtonian gravitational attraction across astronomical scales, from simple planet-moon systems to complex multi-star hierarchies and black holes.
+A 2D simulation of the Sun, Earth and Moon, where every body pulls on every other. Built in Python with NumPy and Matplotlib.
 
----
+![Path of the Earth over one year and of the Moon over one orbit](orbits.svg)
 
-## Key Features
+*Plotted from the simulator's output. Each orbit is to scale, but the dots are enlarged and the two pictures use different scales.*
 
-- **N-Body Dynamics**: Computes real-time pairwise gravitational forces ($F = G \frac{m_1 m_2}{r^2}$) and updates orbital trajectories using vector acceleration.
-- **Dynamic Stellar Color & Glow**: Stars automatically calculate visual spectral colors based on mass thresholds and evolutionary stages (Main-Sequence, Red Giant, White Dwarf, Neutron Star, Black Hole). Includes multi-layered alpha-blended radial glow.
-- **Orbital Trails**: Dynamic velocity tail fading renders path history for each celestial body.
-- **Physics Toolkit**: In-class computation methods for kinetic energy ($E_k = \frac{1}{2}mv^2$), escape velocity ($v_{esc} = \sqrt{\frac{2GM}{r}}$), and physical collision boundaries.
-- **Modular Architecture**: Cleanly separated into dedicated modules for entry logic, physics calculations, simulation management, system presets, and visual rendering.
+## Results
 
----
+One simulated year (365.25 days) in one-hour steps:
 
-## Project Structure
+| Check | Result |
+|---|---|
+| Largest change in total energy | 0.00006% |
+| Angle Earth travelled round the Sun | 359.9° |
+| Distance from Earth to Moon | 370,000 to 388,000 km |
 
-- **main.py**: Project entry point. Configures system selection, sets up animation parameters, and executes the Matplotlib rendering loop.
-- **simulation.py**: Contains the core `Simulation` class responsible for stepping physics forward in time (`dt`).
-- **physics.py**: Handles gravitational force computations, vector accelerations, and spatial collision logic.
-- **presets.py**: Defines the `Body` dataclass, `BodyType` enum, dynamic color schemes, and pre-configured celestial system templates.
-- **visuals.py**: Manages visual elements including body patches, velocity trails, dynamic viewports, and multi-layered star glows.
+Total energy should stay constant, so the size of the change shows how much error the simulation adds.
 
----
+## How it works
 
-## Built-In Presets
+1. Work out the pull between each pair of bodies, using Newton's law of gravitation.
+2. Add up the pulls on each body to get its acceleration.
+3. Update each velocity, then use the new velocity to update each position.
+4. Repeat for every time step.
 
-- **SunEarthMoon**: 3-body system showing nested satellite orbits.
-- **SolarSystem**: Full 8-planet model with real semi-major axes and orbital velocities.
-- **NeptuneSystem**: Primary planet with 16 satellites, including inner moons and retrograde outer orbits.
-- **MarsSystem**: Inner planetary system with Phobos and Deimos.
-- **BinaryStarSystem**: Co-orbiting Red Giant and Main-Sequence binary system.
-- **BlackHoleTernarySystem**: Relativistic mass system modeling compact objects at high velocity.
-- **HierarchicalQuintetSystem**: Multi-stellar stability setup.
+Updating velocity before position is called the semi-implicit Euler method. It is simple, and it stops the orbits from steadily gaining or losing energy.
 
----
+## Run it
 
-## Quickstart
-
-### Prerequisites
-Install dependencies:
 ```bash
-pip install numpy matplotlib
-```
-
-### Running the Simulation
-Execute `main.py` from the project root:
-```bash
+git clone https://github.com/G-Underwood/Simulation-Of-Gravity.git
+cd Simulation-Of-Gravity
+pip install -r requirements.txt
 python main.py
 ```
 
-### Customization
-To change the active system or time step (`dt`), update `main.py`:
-```python
-import presets as templates
+The window draws the bodies at their real sizes, so the Earth and Moon look tiny next to their orbits. Change `dt` in `main.py` to set the time step in seconds.
 
-# Select system preset and set time step (dt in seconds)
-bodies = templates.SunEarthMoon()
-dt = 3600
-```
+## Files
+
+| File | What it does |
+|---|---|
+| `main.py` | Starts the simulation and the animation |
+| `simulation.py` | Moves every body forward one time step |
+| `physics.py` | Calculates gravity |
+| `presets.py` | Defines the bodies and the Sun, Earth and Moon system |
+| `visuals.py` | Draws the bodies, their trails and the Sun's glow |
+
+## Limits
+
+- Everything moves in a flat plane, so the Moon's tilted orbit is left out.
+- Gravity is Newtonian, with no relativity.
+- Bodies pass through each other, because the collision check is not connected yet.
+
+## Next steps
+
+- Add more systems, starting with Mars and its moons
+- Compare this method with leapfrog and Runge-Kutta
+- Simulate a spacecraft transfer from Earth to Mars
